@@ -1,6 +1,5 @@
-# Build artifacts
+# Preserve the local build cache from older checkouts
 /target/
-**/*.rs.bk
 
 # IDE
 .idea/

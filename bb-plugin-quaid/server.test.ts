@@ -38,7 +38,7 @@ async function setup(t: TestContext) {
   // Exercise a real child process, including argv, stdin and working directory.
   const bin = join(home, ".local/bin");
   mkdirSync(bin, { recursive: true });
-  const file = join(bin, "quaid-memory");
+  const file = join(bin, "quaid");
   writeFileSync(file, `#!${process.execPath}
 const fs = require("node:fs");
 const input = JSON.parse(fs.readFileSync(0, "utf8"));

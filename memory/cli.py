@@ -12,7 +12,7 @@ import tempfile
 import zipfile
 
 HOME = Path(os.environ.get("QUAID_HOME", "~/.local/share/quaid")).expanduser().resolve()
-BINARY = Path.home() / ".local/bin/quaid-memory"
+BINARY = Path.home() / ".local/bin/quaid"
 EVENTS = ("SessionStart", "UserPromptSubmit", "PostToolUse", "Stop", "Interrupt")
 MARKER = b"quaid-memory-v1"
 
@@ -56,6 +56,8 @@ def write(path, data, mode=0o600):
 
 def snapshot():
     source = Path(__file__).parent
+    if source == BINARY and source.is_file():
+        return  # The installed snapshot can register additional checkouts.
     if not source.is_dir():
         raise ValueError("Install from the Quaid source checkout")
     if BINARY.exists():
@@ -83,13 +85,17 @@ def configure(root, install):
         raise ValueError("Unsafe hook destination")
     doc = json.loads(path.read_bytes()) if path.exists() else {}
     groups = doc.setdefault("hooks", {})
-    command = shlex.join([str(BINARY), "hook"])
-    entry = {"hooks": [{"type": "command", "command": command, "timeout": 2}]}
+    def hook_entry(binary):
+        command = shlex.join([str(binary), "hook"])
+        return {"hooks": [{"type": "command", "command": command, "timeout": 2}]}
+
+    entry = hook_entry(BINARY)
+    legacy = hook_entry(BINARY.with_name("quaid-memory"))
     for event in EVENTS:
         handlers = groups.get(event, [])
         if not isinstance(handlers, list):
             raise ValueError(f"Invalid {event} hook list")
-        updated = [handler for handler in handlers if handler != entry]
+        updated = [handler for handler in handlers if handler not in (entry, legacy)]
         if install:
             updated.append(entry)
         if updated:
@@ -142,11 +148,20 @@ def expired(*_):
 
 def main():
     os.umask(0o077)
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("command", choices=["install", "uninstall", "status", "hook", "bb", "recall"])
-    parser.add_argument("--repo", type=Path, default=Path.cwd())
-    parser.add_argument("query", nargs="?", default="")
+    parser = argparse.ArgumentParser(
+        prog="quaid", description="Remember why. Shared project memory for BB and Codex.",
+        epilog="Run quaid without arguments for a brief from this checkout.",
+    )
+    parser.add_argument("--version", action="version", version="%(prog)s 0.2.0")
+    parser.add_argument("--repo", type=Path, default=Path.cwd(), help="Git checkout (default: current directory)")
+    parser.add_argument("command", nargs="?", default="recall",
+                        choices=["install", "uninstall", "status", "hook", "bb", "recall"],
+                        metavar="{recall,install,status,uninstall}",
+                        help="search history, enable memory, check registration or disable memory")
+    parser.add_argument("query", nargs="?", default="", help="search terms for recall")
     args = parser.parse_args()
+    if args.query and args.command != "recall":
+        parser.error("only recall accepts a query")
     if args.command in ("hook", "bb"):
         result = {}
         signal.signal(signal.SIGALRM, expired)
@@ -166,7 +181,7 @@ def main():
             print("registered" if registered(root) else "disabled")
         elif args.command == "recall":
             import engine
-            print(engine.recall(str(root), args.query, "manual"))
+            print(engine.recall(str(root), args.query, "manual") or "No matching project history found.")
         else:
             configure(root, args.command == "install")
     except (OSError, ValueError, AttributeError) as exc:

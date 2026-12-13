@@ -33,7 +33,7 @@ async function invoke(request: Request, signal: AbortSignal): Promise<string> {
   // The installer writes an owner-only executable with an absolute interpreter.
   // Never run from a checkout or inherit its Python or Git environment.
   const home = await realpath(homedir());
-  const file = join(home, ".local/bin/quaid-memory");
+  const file = join(home, ".local/bin/quaid");
   if (await realpath(file) !== file) return "";
   const info = await stat(file);
   if (!info.isFile() || info.uid !== process.getuid?.() || (info.mode & 0o022)) return "";

@@ -10,7 +10,7 @@ import threading
 import unittest
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-CLI = Path(__file__).resolve().parents[1] / "bin/quaid-memory"
+CLI = Path(__file__).resolve().parents[1] / "bin/quaid"
 MARKER = "marsquartz"
 PROMPT = "Explain our approach to compaction"
 
@@ -22,7 +22,7 @@ class Delivery(unittest.TestCase):
         self.home = Path(tmp.name).resolve()
         self.repo = self.home / "project with spaces"
         self.repo.mkdir()
-        self.bin = self.home / ".local/bin/quaid-memory"
+        self.bin = self.home / ".local/bin/quaid"
         self.config = self.repo / ".codex/hooks.json"
         self.env = {"HOME": str(self.home), "PATH": os.environ["PATH"],
                     "CODEX_HOME": str(self.home / ".codex"), "GIT_CONFIG_NOSYSTEM": "1"}
@@ -59,6 +59,23 @@ class Delivery(unittest.TestCase):
         self.run_cmd(self.bin, "uninstall")
         self.assertEqual(json.loads(self.config.read_text()), initial)
         self.assertEqual(self.send(**prompt), {})
+
+    def test_upgrade_legacy_hooks_and_run_bare_quaid(self):
+        self.install()
+        self.assertIn(MARKER, self.run_cmd(self.bin))
+        self.assertEqual(self.run_cmd(self.bin, "--version").strip(), "quaid 0.2.0")
+        help_text = self.run_cmd(self.bin, "--help")
+        self.assertIn("usage: quaid ", help_text)
+        self.assertNotIn("quaid-memory", help_text)
+        self.assertNotIn("hook", help_text)
+        legacy = self.config.read_text().replace("/bin/quaid hook", "/bin/quaid-memory hook")
+        self.config.write_text(legacy)
+        self.run_cmd(self.bin, "install")
+        groups = json.loads(self.config.read_text())["hooks"]
+        self.assertEqual(len(groups), 5)
+        for entries in groups.values():
+            self.assertEqual(len(entries), 1)
+            self.assertEqual(entries[0]["hooks"][0]["command"], str(self.bin) + " hook")
 
     def test_bb_recall(self):
         self.install()

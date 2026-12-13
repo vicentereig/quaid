@@ -1,6 +1,6 @@
 {
   "name": "bb-plugin-quaid",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "type": "module",
   "keywords": [
     "bb-plugin"
@@ -11,7 +11,7 @@
   },
   "bb": {
     "name": "Quaid",
-    "description": "Recall project evidence and save final replies from local Codex threads.",
+    "description": "Shared project memory for BB and Codex.",
     "branding": {
       "icon": "BookOpen"
     },
