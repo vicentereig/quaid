@@ -1,0 +1,38 @@
+{
+  "name": "bb-plugin-quaid",
+  "version": "0.1.0",
+  "type": "module",
+  "keywords": [
+    "bb-plugin"
+  ],
+  "engines": {
+    "bb": ">=0.52",
+    "bbPluginSdk": ">=0.6.255"
+  },
+  "bb": {
+    "name": "Quaid",
+    "description": "Recall project evidence and save final replies from local Codex threads.",
+    "branding": {
+      "icon": "BookOpen"
+    },
+    "server": "./server.ts"
+  },
+  "dependencies": {
+    "zod": "^4.6.5"
+  },
+  "devDependencies": {
+    "@get-bb/plugin-sdk": "0.6.255",
+    "@types/better-sqlite3": "^9.6.0",
+    "@types/node": "^22.0.0",
+    "@types/react": "^19.3.3",
+    "better-sqlite3": "^13.0.3",
+    "cron-parser": "^5.5.0",
+    "hono": "^4.11.9",
+    "typescript": "^5.7.0"
+  },
+  "private": true,
+  "scripts": {
+    "build": "bb plugin build",
+    "test": "tsc && node --experimental-strip-types --test server.test.ts"
+  }
+}

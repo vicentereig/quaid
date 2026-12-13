@@ -2,9 +2,28 @@
 
 ![quaid](assets/quaid-logo.png)
 
-*"Get your ass to Mars!"* I mean, **get your chats back!**
+Quaid helps a fresh Codex session recover why a project works the way it does. It searches local Git history, cites commits and can carry one tentative decision or blocker between BB threads. It works without a model key, browser login, embedding service or conversation export.
 
-Export and backup your AI conversations locally.
+## Project memory for Codex and BB
+
+On a trusted local checkout, run the installer once from Quaid with Python 3.10+ and SQLite FTS5. For another checkout, pass its absolute path with `--repo`. Review the five generated commands in Codex `/hooks` before relying on native prompt delivery. Repeat the review if Codex flags a change.
+
+```sh
+bin/quaid-memory install
+```
+
+With BB 0.52 and Node 22.6+ installed, add the local BB plugin once. It uses the same registered checkout and private index.
+
+```sh
+(cd bb-plugin-quaid && npm ci --ignore-scripts && npm run build)
+bb plugin install ./bb-plugin-quaid
+```
+
+Start a fresh Codex session in the checkout and continue working normally. Native hooks add recent history and look up relevant evidence before a prompt. Without trusted native hooks, [BB's plugin](bb-plugin-quaid/README.md) asks the agent to call its recall tool. That fallback depends on tool use. The [memory guide](MEMORY.md) explains scope, retention, troubleshooting and verification.
+
+## Legacy chat archive
+
+The Rust CLI below operates separately. Project memory never connects to chat providers. The historical browser-based connectors depend on consumer web sessions and may conflict with provider terms. Review those terms before use.
 
 ## Features
 

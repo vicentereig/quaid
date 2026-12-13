@@ -1,0 +1,9 @@
+#!/usr/bin/env python3
+"""Source checkout entry point. Installed hooks use a self-contained snapshot."""
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "memory"))
+from cli import main
+
+main()

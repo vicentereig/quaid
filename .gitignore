@@ -23,3 +23,7 @@ Thumbs.db
 # Environment
 .env
 .env.local
+
+# Local memory runtime and generated Codex registration
+__pycache__/
+/.codex/hooks.json
